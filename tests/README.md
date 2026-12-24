@@ -39,10 +39,11 @@ The build system produces several test executables in `tests/build/`:
 | `picoTracker_tests` | General application tests (audio, MIDI, model, etc.) |
 | `picoTracker_launchpad_tests` | Tests specifically for the launchpad MIDI control surface |
 | `picoTracker_boundary_tests` | Boundary/stubbed tests for system-level components |
+| `picoTracker_instr_import_e2e_tests` | End-to-end instrument import tests using the real persistency service and sample source instrument |
 
 ## Running Tests
 
-You can run the test executables directly.
+The tests are plain executables; there is no CTest registration, so run each binary directly. A non-zero exit code means at least one test failed.
 
 ### Running all tests in a target
 ```bash
@@ -54,6 +55,24 @@ You can run the test executables directly.
 
 # Run boundary tests
 ./build/picoTracker_boundary_tests
+
+# Run instrument import end-to-end tests
+./build/picoTracker_instr_import_e2e_tests
+```
+
+To build and run every target in one go (paths assume the repo root and the out-of-source build directory used by CI):
+
+```bash
+cmake -S tests -B build_tests -G Ninja -DCMAKE_BUILD_TYPE=Release
+ninja -C build_tests -j $(nproc) \
+  picoTracker_tests \
+  picoTracker_launchpad_tests \
+  picoTracker_boundary_tests \
+  picoTracker_instr_import_e2e_tests
+./build_tests/picoTracker_tests
+./build_tests/picoTracker_launchpad_tests
+./build_tests/picoTracker_boundary_tests
+./build_tests/picoTracker_instr_import_e2e_tests
 ```
 
 ### Filtering Tests (doctest)
@@ -87,3 +106,12 @@ Since the tests use `doctest`, you can use various filters to run specific subse
 | `-q, --quiet` | Minimal output (only failures) |
 | `-d, --duration` | Prints the time duration of each test |
 | `-m, --minimal` | Minimal console output (only failures) |
+
+## Continuous Integration
+
+The GitHub Actions workflow in `.github/workflows/ci.yml` runs the following on `ubuntu-latest` and triggers on pushes to `feat/desktop-sdl2-adapter`, `main` and `master`, on pull requests, and on manual dispatch:
+
+1. Installs `build-essential`, `cmake`, `ninja-build`, `libsdl2-dev` and `libasound2-dev` with apt.
+2. Configures with `cmake -S tests -B build_tests -G Ninja -DCMAKE_BUILD_TYPE=Release`.
+3. Compiles all four targets with `ninja -C build_tests`.
+4. Runs each of the four test executables in its own step.

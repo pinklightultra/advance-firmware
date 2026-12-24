@@ -65,19 +65,26 @@ Discussion of the Advance and its firmware happens on [Discord](https://discord.
 
 ## Development
 
-See [the development docs](docs/DEV.md).
+See [the development docs](docs/DEV.md) for repository layout, prerequisites, build and test commands, the Electron host, and continuous integration.
 
 ## Development & Testing
 
 ### Doctest C++ Test Suite
-The firmware includes a comprehensive unit testing suite using `doctest` verifying all instrument voice pipelines, MIDI routing, phrase sequencing, and table processing:
+The firmware includes a unit testing suite using `doctest`, covering instrument voice pipelines, MIDI routing, phrase sequencing, and table processing. The host tests are a standalone CMake project in `tests/`; this snapshot has no root `CMakeLists.txt`. From the repository root:
 
 ```bash
-cmake -B build -S . -G Ninja -DBUILD_TESTING=ON
-cmake --build build --target tests
-./build/tests
+cmake -S tests -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+ninja -C build -j $(nproc) picoTracker_tests picoTracker_launchpad_tests picoTracker_boundary_tests picoTracker_instr_import_e2e_tests
+./build/picoTracker_tests
+./build/picoTracker_launchpad_tests
+./build/picoTracker_boundary_tests
+./build/picoTracker_instr_import_e2e_tests
 ```
-> All **502 test cases and 144,919 assertions** execute in ~2.5 seconds on host systems.
+> The commit that added the `picoTracker_tests` suite reports 502 test cases and 144,919 assertions running in about 2.5 seconds on host systems. See [tests/README.md](tests/README.md) for target descriptions and doctest filters.
 
 ### Automated CI
-Continuous integration runs on GitHub Actions on every commit to `main`, validating the build matrix, header dependencies, and test suite execution.
+Continuous integration runs on GitHub Actions. The workflow in `.github/workflows/ci.yml` triggers on pushes to `feat/desktop-sdl2-adapter`, `main` and `master`, on pull requests, and on manual dispatch. It installs the Linux build dependencies, configures `tests/` with CMake and Ninja in Release mode, builds all four host test targets, and runs each test executable.
+
+## License
+
+This repository is under mixed licensing. New original contributions are licensed under GPL-3.0-only unless stated otherwise. Inherited material from the public picoTracker v2.3.0 baseline retains its BSD-3-Clause license, and third-party components retain their own terms. See [LICENSING.md](LICENSING.md) for the scope of each license, [LICENSE](LICENSE) for the original notice and the third-party component inventory, and the [LICENSES](LICENSES) directory for full license texts.

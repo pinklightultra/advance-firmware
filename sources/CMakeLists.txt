@@ -37,7 +37,10 @@ if(BUILD_DESKTOP)
     ADV
   )
 
-  set(SDL2_DIR "C:/Users/justi/tools/SDL2-2.30.12/x86_64-w64-mingw32" CACHE PATH "Path to SDL2")
+  # Defaults to the SDL2_DIR environment variable when set; pass -DSDL2_DIR=<path>
+  # to override. Expected layout: <SDL2_DIR>/include and <SDL2_DIR>/lib/libSDL2.a
+  # plus libSDL2main.a (MinGW x86_64 development package).
+  set(SDL2_DIR "$ENV{SDL2_DIR}" CACHE PATH "Path to the SDL2 development package root (defaults to the SDL2_DIR environment variable)")
   set(SDL2_INCLUDE_DIRS "${SDL2_DIR}/include")
   set(SDL2_LIBRARIES
     "${SDL2_DIR}/lib/libSDL2main.a"

@@ -34,10 +34,26 @@ jobs:
           cmake -S tests -B build_tests -G Ninja \
             -DCMAKE_BUILD_TYPE=Release
 
-      - name: Compile Tests
+      - name: Compile Test Targets (all four)
         run: |
-          ninja -C build_tests picoTracker_tests -j $(nproc)
+          ninja -C build_tests -j $(nproc) \
+            picoTracker_tests \
+            picoTracker_launchpad_tests \
+            picoTracker_boundary_tests \
+            picoTracker_instr_import_e2e_tests
 
-      - name: Run C++ Unit Tests
+      - name: Run main C++ unit tests (picoTracker_tests)
         run: |
           ./build_tests/picoTracker_tests
+
+      - name: Run Launchpad control surface tests (picoTracker_launchpad_tests)
+        run: |
+          ./build_tests/picoTracker_launchpad_tests
+
+      - name: Run boundary tests (picoTracker_boundary_tests)
+        run: |
+          ./build_tests/picoTracker_boundary_tests
+
+      - name: Run instrument import end-to-end tests (picoTracker_instr_import_e2e_tests)
+        run: |
+          ./build_tests/picoTracker_instr_import_e2e_tests

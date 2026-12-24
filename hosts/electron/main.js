@@ -1,16 +1,36 @@
 const { app, BrowserWindow, ipcMain } = require('electron');
 const path = require('path');
 const fs = require('fs');
+const os = require('os');
 const { spawn } = require('child_process');
 
 let mainWindow = null;
 let ptProcess = null;
 let isQuitting = false;
+let logFilePath = null;
+
+function getLogFilePath() {
+  if (logFilePath) {
+    return logFilePath;
+  }
+  let logDir = null;
+  try {
+    logDir = app.getPath('userData');
+  } catch (_) {
+    logDir = null;
+  }
+  if (!logDir) {
+    logDir = path.join(os.tmpdir(), 'picotracker-advance');
+  }
+  fs.mkdirSync(logDir, { recursive: true });
+  logFilePath = path.join(logDir, 'picoTracker-launch.log');
+  return logFilePath;
+}
 
 function log(msg) {
   try {
     const line = `[${new Date().toISOString()}] ${msg}\n`;
-    fs.appendFileSync('C:\\Users\\justi\\picoTracker-launch.log', line);
+    fs.appendFileSync(getLogFilePath(), line);
   } catch (_) {}
 }
 
